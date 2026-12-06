@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハッピーアフィリエイト・ボード｜AIリサーチ＆収益管理ダッシュボード</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Plus Jakarta Sans"', 'sans-serif'],
+                        num: ['"Plus Jakarta Sans"', '"Zen Maru Gothic"', 'sans-serif'],
+                    },
+                    colors: {
+                        creamBg: '#FFF9F5',
+                        peachSoft: '#FFECE4',
+                        coralMain: '#FF6B8B',
+                        coralDark: '#E0486B',
+                        goldMain: '#FFB800',
+                        goldLight: '#FEF3C7',
+                        mintSafe: '#10B981',
+                        inkBrown: '#3E2723',
+                        inkMuted: '#795548',
+                    },
+                    boxShadow: {
+                        'pop': '0 6px 0 0 rgba(255, 107, 139, 0.14)',
+                        'btn': '0 4px 0 0 #C93556',
+                        'btn-gold': '0 4px 0 0 #B45309',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFF9F5;
+            color: #3E2723;
+            background-image: radial-gradient(#FFD5DF 1.5px, transparent 1.5px), radial-gradient(#FDE68A 1.5px, #FFF9F5 1.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+        .card-pop {
+            background: #FFFFFF;
+            border: 2.5px solid #FFE0E6;
+            border-radius: 24px;
+            box-shadow: 0 6px 0 0 rgba(255, 107, 139, 0.12);
+        }
+        .btn-push {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-push:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 0 #C93556;
+        }
+        .btn-push-gold:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 0 #B45309;
+        }
+        .progress-stripes {
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.3) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0.3) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 20px 20px;
+            animation: moveStripes 1.5s linear infinite;
+        }
+        @keyframes moveStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Festive Top Header -->
+    <header class="bg-gradient-to-r from-[#FF6B8B] via-[#FF859D] to-[#FFA07A] text-white border-b-4 border-[#FFB800] shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Custom SVG Megaphone & Sparkle Emblem -->
+                <div class="w-11 h-11 rounded-2xl bg-white/95 border-2 border-amber-300 flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-6 h-6 text-[#FF6B8B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-extrabold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-[#FFB800] text-[#5C2D0C] shadow-xs">
+                            AI自動リサーチ＆収益管理ツール
+                        </span>
+                        <span class="text-xs font-bold text-white/95 hidden md:inline">楽しく、発信して、まいにちおこづかいGET！</span>
+                    </div>
+                    <h1 class="text-base sm:text-xl font-black tracking-tight text-white drop-shadow-xs mt-0.5">
+                        ハッピーアフィリエイト・ボード
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 self-end sm:self-center">
+                <button id="fetch-asp-btn" onclick="simulateAspAutoFetch()" class="btn-push-gold inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FFB800] hover:bg-amber-300 text-[#5C2D0C] font-extrabold text-xs sm:text-sm border-2 border-white shadow-btn-gold cursor-pointer">
+                    <svg id="fetch-asp-icon" class="w-4 h-4 text-[#78350F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                    <span>新着高単価案件を自動取得</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+        <!-- 1. Monthly Affiliate Revenue Goal Progress Banner -->
+        <section aria-label="今月のおこづかい目標ゲージ" class="card-pop p-5 sm:p-6 bg-gradient-to-br from-white via-[#FFFDF9] to-[#FFF4E5] border-amber-300">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-[#E0486B] text-xs font-extrabold">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+                            </svg>
+                            今月のおこづかい目標（目標 100,000円）
+                        </span>
+                        <span id="goal-status-pill" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            自動リサーチ＆AI紹介文で時短運用中
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#795548] font-bold pt-1">
+                        承認率・EPCが高いお宝案件をAIが自動ピックアップ！紹介文を作ってSNSやブログに貼るだけで報酬発生！
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 bg-amber-50 px-4 py-3 rounded-2xl border-2 border-amber-200 shrink-0">
+                    <div>
+                        <div class="text-[11px] font-extrabold text-[#92400E]">確定＋見込合計</div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="banner-total-amount" class="text-2xl sm:text-3xl font-black font-num text-[#E0486B]">¥42,000</span>
+                            <span class="text-xs font-bold text-[#795548]">/ ¥100,000</span>
+                        </div>
+                    </div>
+                    <div class="h-8 w-0.5 bg-amber-200 hidden sm:block"></div>
+                    <div class="text-xs font-bold space-y-0.5">
+                        <div class="text-emerald-700">確定済: <span id="banner-confirmed" class="font-num font-black">¥17,000</span></div>
+                        <div class="text-amber-700">未確定: <span id="banner-pending" class="font-num font-black">¥25,000</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-4">
+                <div class="w-full h-5 bg-rose-100/80 rounded-full p-1 border border-rose-200 overflow-hidden relative">
+                    <div id="goal-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FF8E53] to-[#FFB800] progress-stripes transition-all duration-500" style="width: 42%"></div>
+                </div>
+                <div class="mt-2 flex items-center justify-between text-[11px] font-bold text-[#795548]">
+                    <span>スタート (¥0)</span>
+                    <span class="text-[#E0486B]">おこづかい達成ライン (¥30,000)</span>
+                    <span class="text-amber-700">今月の満額ゴール (¥100,000)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main 2-Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT / MAIN COLUMN (7 cols): AI-Curated ASP Campaigns -->
+            <section aria-label="AI厳選！高単価アフィリエイト案件リサーチ" class="lg:col-span-7 space-y-5">
+                <div class="card-pop p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b-2 border-dashed border-rose-100">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-rose-100 text-[#FF6B8B] flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+                                    </svg>
+                                </span>
+                                <h2 class="text-lg sm:text-xl font-black text-[#3E2723]">
+                                    AI厳選！高単価アフィリエイト案件リサーチ
+                                </h2>
+                            </div>
+                            <p class="text-xs text-[#795548] font-medium mt-1">
+                                主要ASP（A8.net / afb / アクセストレード / バリューコマース）から成約しやすい案件を抽出
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 w-fit shrink-0">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                            ASP巡回ボット稼働中
+                        </span>
+                    </div>
+
+                    <!-- Category Filter Tabs -->
+                    <div id="asp-category-tabs" class="flex flex-wrap gap-2 pt-4">
+                        <button data-cat="all" class="asp-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#FF6B8B] text-white border-2 border-[#FF6B8B] shadow-xs cursor-pointer transition-all">
+                            すべて
+                        </button>
+                        <button data-cat="finance" class="asp-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-50 text-[#795548] border-2 border-rose-200 hover:border-[#FF6B8B] cursor-pointer transition-all">
+                            クレカ・金融
+                        </button>
+                        <button data-cat="beauty" class="asp-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-50 text-[#795548] border-2 border-rose-200 hover:border-[#FF6B8B] cursor-pointer transition-all">
+                            美容・コスメ
+                        </button>
+                        <button data-cat="sub" class="asp-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-50 text-[#795548] border-2 border-rose-200 hover:border-[#FF6B8B] cursor-pointer transition-all">
+                            動画・サブスク
+                        </button>
+                        <button data-cat="telecom" class="asp-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rose-50 text-[#795548] border-2 border-rose-200 hover:border-[#FF6B8B] cursor-pointer transition-all">
+                            通信・MNP
+                        </button>
+                    </div>
+
+                    <!-- Campaign Cards Container -->
+                    <div id="asp-campaigns-list" class="mt-5 space-y-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT / SIDE COLUMN (5 cols): Checklist, Affiliate Passbook & Active Ledger -->
+            <aside class="lg:col-span-5 space-y-6">
+
+                <!-- 2A. Pre-Publish Compliance & Quality Checklist -->
+                <section aria-label="成約アップ！発信前安心チェック" class="card-pop p-5 border-emerald-200 bg-gradient-to-b from-white to-emerald-50/40">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-emerald-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                            <h2 class="text-base font-black text-[#3E2723]">成約アップ！発信前安心チェック</h2>
+                        </div>
+                        <span id="publish-check-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+                            あと3つ確認
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-[#795548] font-medium mt-2.5 leading-relaxed">
+                        提携解除や報酬没収を防ぐため、SNS投稿やブログ公開の前に3つのルールを確認しよう！
+                    </p>
+
+                    <div class="mt-3 space-y-2.5">
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-white border-2 border-emerald-100 hover:border-emerald-300 cursor-pointer transition-colors">
+                            <input type="checkbox" id="chk-pr" class="publish-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer">
+                            <span class="text-xs font-bold text-[#3E2723]">PR表記（ステマ規制対策・#PR / 広告記載）の確認</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-white border-2 border-emerald-100 hover:border-emerald-300 cursor-pointer transition-colors">
+                            <input type="checkbox" id="chk-tag" class="publish-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer">
+                            <span class="text-xs font-bold text-[#3E2723]">アフィリエイトリンクの計測タグ・飛び先動作確認</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-white border-2 border-emerald-100 hover:border-emerald-300 cursor-pointer transition-colors">
+                            <input type="checkbox" id="chk-law" class="publish-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer">
+                            <span class="text-xs font-bold text-[#3E2723]">薬機法・景表法NGワード（絶対・必ず等）のセルフチェック</span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- 2B. My Affiliate Passbook Summary -->
+                <section aria-label="マイ収益通帳サマリー" class="card-pop p-5 border-amber-300 bg-gradient-to-br from-[#FFFDF7] to-[#FFF3D6]">
+                    <div class="flex items-center justify-between pb-3 border-b-2 border-dashed border-amber-200">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-amber-200 text-amber-800 flex items-center justify-center">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+                                </svg>
+                            </span>
+                            <h2 class="text-base font-black text-[#3E2723]">マイ収益通帳</h2>
+                        </div>
+                        <span class="text-[11px] font-extrabold text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-full">
+                            リアルタイム集計
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <div class="p-3.5 rounded-2xl bg-white border-2 border-rose-200">
+                            <div class="text-[11px] font-extrabold text-[#795548]">報酬GET！</div>
+                            <div id="ledger-confirmed" class="text-xl sm:text-2xl font-black font-num text-[#E0486B] mt-1">¥17,000</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white border-2 border-amber-200">
+                            <div class="text-[11px] font-extrabold text-[#795548]">発生・承認待ち</div>
+                            <div id="ledger-pending" class="text-xl sm:text-2xl font-black font-num text-amber-600 mt-1">¥25,000</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white border-2 border-orange-100">
+                            <div class="text-[11px] font-extrabold text-[#795548]">累計成約 / クリック</div>
+                            <div id="ledger-cv-clicks" class="text-base sm:text-lg font-black font-num text-[#3E2723] mt-1">6件 / 184クリック</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white border-2 border-emerald-200">
+                            <div class="text-[11px] font-extrabold text-emerald-700">実質平均時給</div>
+                            <div id="ledger-hourly" class="text-lg sm:text-xl font-black font-num text-emerald-600 mt-1">¥28,000 /h</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2C. Active Promotion & Conversion Ledger -->
+                <section aria-label="記事・SNS進捗＆収益管理リスト" class="card-pop p-5">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-rose-100">
+                        <div>
+                            <h2 class="text-base font-black text-[#3E2723]">記事・SNS進捗＆収益管理</h2>
+                            <p class="text-[11px] text-[#795548] font-medium">変更内容は自動保存されます（＋1件成約テスト可）</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="resetSavedData()" title="初期データに戻す" class="px-2.5 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-[#795548] text-[11px] font-extrabold transition-colors cursor-pointer">
+                                リセット
+                            </button>
+                            <button onclick="openCustomCampaignModal()" class="px-3 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-[#E0486B] text-xs font-extrabold transition-colors cursor-pointer">
+                                ＋ 案件追加
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="my-campaigns-list" class="mt-4 space-y-3">
+                        <!-- Injected via JS -->
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer for Public Hosting -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t-2 border-dashed border-rose-200/80 text-center space-y-1.5">
+        <p class="text-xs font-extrabold text-[#795548]">
+            ハッピーアフィリエイト・ボード｜AIリサーチ＆収益管理ダッシュボード
+        </p>
+        <p class="text-[11px] font-bold text-[#795548]/80">
+            ※入力した収益通帳やチェック状態はお使いのブラウザ内に自動保存され、外部サーバーには送信されません。
+        </p>
+    </footer>
+
+    <!-- MODAL 1: AI Promo Copy Generator Modal (AI紹介文生成モーダル) -->
+    <div id="ai-copy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3E2723]/55 backdrop-blur-xs p-4">
+        <div class="card-pop max-w-xl w-full p-6 bg-white relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-rose-100">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-xl bg-rose-100 text-[#FF6B8B] flex items-center justify-center">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                        </svg>
+                    </span>
+                    <h3 class="text-base sm:text-lg font-black text-[#3E2723]">AI紹介文＆導線ドラフト自動生成</h3>
+                </div>
+                <button onclick="closeAiCopyModal()" class="w-8 h-8 rounded-full bg-rose-50 text-[#795548] hover:bg-rose-100 flex items-center justify-center cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4">
+                <!-- Selected Campaign Info -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/80 border-2 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span id="ai-modal-asp" class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded bg-[#3E2723] text-white">A8.net</span>
+                        <div id="ai-modal-title" class="text-sm font-black text-[#3E2723] mt-1">案件名</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-[10px] font-bold text-[#92400E]">1件成約報酬</div>
+                        <div id="ai-modal-reward" class="text-lg font-black font-num text-[#E0486B]">¥8,500</div>
+                    </div>
+                </div>
+
+                <!-- SNS Post Draft -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-black text-[#3E2723] flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#FF6B8B]"></span>
+                            SNS投稿文ドラフト（X / Instagram リール・ストーリーズ用）
+                        </label>
+                        <button onclick="copyDraftText('ai-sns-textarea', 'SNS投稿文')" class="px-3 py-1 rounded-full bg-[#FF6B8B] hover:bg-[#E0486B] text-white text-[11px] font-extrabold transition-colors cursor-pointer">
+                            コピーする
+                        </button>
+                    </div>
+                    <textarea id="ai-sns-textarea" rows="5" class="w-full p-3.5 rounded-2xl bg-rose-50/50 border-2 border-rose-200 text-xs font-bold text-[#3E2723] leading-relaxed focus:outline-none focus:border-[#FF6B8B]"></textarea>
+                </div>
+
+                <!-- Blog Intro Draft -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-black text-[#3E2723] flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#FFB800]"></span>
+                            ブログ記事・導入＆おすすめ構成案
+                        </label>
+                        <button onclick="copyDraftText('ai-blog-textarea', 'ブログ構成案')" class="px-3 py-1 rounded-full bg-[#FFB800] hover:bg-amber-400 text-[#5C2D0C] text-[11px] font-extrabold transition-colors cursor-pointer">
+                            コピーする
+                        </button>
+                    </div>
+                    <textarea id="ai-blog-textarea" rows="5" class="w-full p-3.5 rounded-2xl bg-amber-50/50 border-2 border-amber-200 text-xs font-bold text-[#3E2723] leading-relaxed focus:outline-none focus:border-[#FFB800]"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t-2 border-rose-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span class="text-[11px] font-bold text-[#795548]">※ステマ規制対策の「#PR」タグを自動挿入済みです</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="closeAiCopyModal()" class="px-4 py-2 rounded-full text-xs font-extrabold text-[#795548] bg-gray-100 hover:bg-gray-200 cursor-pointer">
+                        閉じる
+                    </button>
+                    <button onclick="addFromAiModal()" class="btn-push px-4 py-2 rounded-full text-xs font-extrabold text-white bg-[#FF6B8B] hover:bg-[#E0486B] shadow-btn cursor-pointer">
+                        マイ案件に追加して管理する
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Add Custom Campaign Modal (マイ案件手動追加モーダル) -->
+    <div id="custom-campaign-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3E2723]/55 backdrop-blur-xs p-4">
+        <div class="card-pop max-w-md w-full p-6 bg-white relative">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-rose-100">
+                <h3 class="text-base font-black text-[#3E2723]">マイ案件を手動で追加する</h3>
+                <button onclick="closeCustomCampaignModal()" class="w-8 h-8 rounded-full bg-rose-50 text-[#795548] hover:bg-rose-100 flex items-center justify-center cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="custom-campaign-form" onsubmit="submitCustomCampaign(event)" class="mt-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-extrabold text-[#795548] mb-1">案件名</label>
+                    <input type="text" id="c-title" required placeholder="例：格安SIM乗り換えキャンペーン" class="w-full px-3.5 py-2 rounded-xl bg-rose-50/60 border-2 border-rose-200 text-sm font-bold text-[#3E2723] focus:outline-none focus:border-[#FF6B8B]">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#795548] mb-1">利用ASP</label>
+                        <select id="c-asp" class="w-full px-3 py-2 rounded-xl bg-rose-50/60 border-2 border-rose-200 text-sm font-bold text-[#3E2723] focus:outline-none focus:border-[#FF6B8B]">
+                            <option value="A8.net">A8.net</option>
+                            <option value="afb">afb</option>
+                            <option value="アクセストレード">アクセストレード</option>
+                            <option value="バリューコマース">バリューコマース</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#795548] mb-1">進捗ステータス</label>
+                        <select id="c-status" class="w-full px-3 py-2 rounded-xl bg-rose-50/60 border-2 border-rose-200 text-sm font-bold text-[#3E2723] focus:outline-none focus:border-[#FF6B8B]">
+                            <option value="drafting">記事作成中</option>
+                            <option value="published">投稿・公開済</option>
+                            <option value="confirmed">報酬GET！</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#795548] mb-1">1件あたりの報酬 (円)</label>
+                        <input type="number" id="c-reward" required min="1" step="100" placeholder="5000" class="w-full px-3.5 py-2 rounded-xl bg-rose-50/60 border-2 border-rose-200 text-sm font-black font-num text-[#3E2723] focus:outline-none focus:border-[#FF6B8B]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#795548] mb-1">記事・投稿作成時間 (分)</label>
+                        <input type="number" id="c-minutes" required min="1" placeholder="25" class="w-full px-3.5 py-2 rounded-xl bg-rose-50/60 border-2 border-rose-200 text-sm font-black font-num text-[#3E2723] focus:outline-none focus:border-[#FF6B8B]">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeCustomCampaignModal()" class="px-4 py-2 rounded-full text-xs font-extrabold text-[#795548] bg-gray-100 hover:bg-gray-200 cursor-pointer">
+                        キャンセル
+                    </button>
+                    <button type="submit" class="btn-push px-5 py-2 rounded-full text-xs font-extrabold text-white bg-[#FF6B8B] hover:bg-[#E0486B] shadow-btn cursor-pointer">
+                        マイ通帳に追加
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- Auto-Researched ASP Campaigns (AI自動リサーチ案件データ) ---
+        let aspCampaigns = [
+            {
+                id: 'asp-1',
+                asp: 'A8.net',
+                title: 'NISAつみたて応援！人気ネット証券口座開設プログラム',
+                category: 'finance',
+                categoryLabel: 'クレカ・金融',
+                reward: 12000,
+                approvalRate: '91%',
+                epc: '¥340',
+                keyword: '新NISA 始め方 初心者 スマホ',
+                angle: '「毎月の貯金・資産づくり」と絡めて、スマホだけで10分で完結する口座開設の手順を図解で紹介すると成約率が高いです。',
+                workMinutes: 30,
+                snsTemplate: `#PR\nそろそろ新NISAを始めたい人へ！\nスマホだけで最短10分で申し込みできる人気ネット証券の口座開設手順をまとめました。\n\n・手数料が業界最安水準\n・100円から少額スタートOK\n・お得な口座開設キャンペーン特典も実施中\n\n迷っている人はまず口座だけ作っておくのがおすすめです▼\n[あなたの紹介リンク]`,
+                blogTemplate: `【タイトル案】\n【最新版】新NISAはスマホで10分！初心者におすすめのネット証券口座開設ステップ\n\n【構成案】\n1. 今から少額で資産形成を始める人が急増している理由\n2. 失敗しない証券口座の選び方3つのポイント\n3. 画像でわかる！申し込みから取引開始までの3ステップ\n4. 期間限定の口座開設キャンペーン情報（[紹介リンク]）`
+            },
+            {
+                id: 'asp-2',
+                asp: 'afb',
+                title: '初回500円モニター！高保湿セラミド導入美容液トライアル',
+                category: 'beauty',
+                categoryLabel: '美容・コスメ',
+                reward: 4500,
+                approvalRate: '88%',
+                epc: '¥215',
+                keyword: '乾燥肌 導入美容液 お試し 500円',
+                angle: '「ワンコイン（500円）で試せる＆定期縛りなし」を強調！InstagramリールやXの美容垢で非常にクリックされやすい鉄板案件です。',
+                workMinutes: 20,
+                snsTemplate: `#PR\n毎日の乾燥対策にSNSで話題の導入美容液、今なら初回500円モニターで試せるの知ってた？\n\n・ワンコイン500円（送料無料）\n・回数縛りなしでいつでも解約OK\n・洗顔後すぐの1滴でしっとり感が違う\n\n数量限定キャンペーン中なので気になる人は早めにチェック▼\n[あなたの紹介リンク]`,
+                blogTemplate: `【タイトル案】\n初回500円で試せる！話題のセラミド導入美容液を実際に使ってみた本音レビュー\n\n【構成案】\n1. インナードライ・乾燥肌に導入美容液が必要な理由\n2. 実際に使って感じたテクスチャーと保湿力レビュー\n3. 定期縛りはある？解約方法とモニター条件を徹底解説\n4. 最安値500円で申し込む公式キャンペーン窓口（[紹介リンク]）`
+            },
+            {
+                id: 'asp-3',
+                asp: 'バリューコマース',
+                title: '人気アニメ・韓国ドラマ見放題！31日間無料トライアル',
+                category: 'sub',
+                categoryLabel: '動画・サブスク',
+                reward: 2500,
+                approvalRate: '95%',
+                epc: '¥190',
+                keyword: '韓国ドラマ おすすめ 配信 無料',
+                angle: '話題の新作ドラマや休日のイッキ見需要を狙うのが効果的。「31日間無料でお試しできる」ため初心者でも初成約を出しやすい案件です。',
+                workMinutes: 15,
+                snsTemplate: `#PR\n話題の新作ドラマ＆アニメを一気見するならここ！\n今なら31日間の無料トライアルで対象作品が見放題です。\n\n・無料期間中の解約なら料金は一切かからない\n・スマホやテレビの大画面でも視聴OK\n・さらに電子書籍に使えるポイントも貰える\n\n週末のイッキ見にぜひ▼\n[あなたの紹介リンク]`,
+                blogTemplate: `【タイトル案】\n【無料視聴】話題の韓国ドラマ・アニメを31日間タダで一気見する方法！\n\n【構成案】\n1. 今話題の作品が見放題で楽しめる動画配信サービスとは？\n2. 31日間無料トライアルの登録手順（3分で完了）\n3. 無料期間内に解約する際の注意点と手順\n4. 無料トライアル公式申し込みページ（[紹介リンク]）`
+            },
+            {
+                id: 'asp-4',
+                asp: 'アクセストレード',
+                title: 'スマホ代を毎月3,000円節約！ギガ無制限・格安SIM乗り換え',
+                category: 'telecom',
+                categoryLabel: '通信・MNP',
+                reward: 8000,
+                approvalRate: '90%',
+                epc: '¥280',
+                keyword: 'スマホ代 節約 格安SIM 乗り換え',
+                angle: '「固定費の見直し・家計節約」と相性抜群！今の電話番号そのまま＆最短即日開通できる手軽さをアピールすると成約しやすいです。',
+                workMinutes: 20,
+                snsTemplate: `#PR\n毎月のスマホ代、まだ5,000円以上払ってる人いたら本当にもったいない…！\nギガ使い放題＆通話無料アプリ付きで月額料金がグッと下がる格安SIMへの乗り換え手順をまとめました。\n\n・今の電話番号そのままで乗り換えOK\n・事務手数料0円キャンペーン実施中\n・年間3万円以上の固定費節約に！\n\n乗り換え手順とキャンペーン詳細はこちら▼\n[あなたの紹介リンク]`,
+                blogTemplate: `【タイトル案】\n年間3万円以上の固定費節約！大手キャリアから格安SIMへ乗り換える簡単ステップ\n\n【構成案】\n1. 毎月のスマホ代が高止まりしている原因とは？\n2. 通信速度も安心！おすすめの格安SIMプラン比較\n3. 電話番号そのままで乗り換えるMNPワンストップ手順\n4. お得な乗り換えキャンペーン公式窓口（[紹介リンク]）`
+            }
+        ];
+
+        // --- Storage Keys for Public Hosting ---
+        const STORAGE_KEY_LOGS = 'happy_affiliate_logs_v1';
+        const STORAGE_KEY_CHECKS = 'happy_affiliate_checks_v1';
+
+        const defaultAffiliateLogs = [
+            {
+                id: 'my-1',
+                title: '人気アニメ・韓国ドラマ見放題！31日間無料トライアル',
+                asp: 'バリューコマース',
+                reward: 2500,
+                clicks: 62,
+                conversions: 2,
+                minutes: 20,
+                status: 'confirmed' // 5,000
+            },
+            {
+                id: 'my-2',
+                title: 'NISAつみたて応援！人気ネット証券口座開設',
+                asp: 'A8.net',
+                reward: 12000,
+                clicks: 48,
+                conversions: 1,
+                minutes: 30,
+                status: 'confirmed' // 12,000 -> Total Confirmed = 17,000
+            },
+            {
+                id: 'my-3',
+                title: '初回500円モニター！高保湿セラミド導入美容液',
+                asp: 'afb',
+                reward: 4500,
+                clicks: 41,
+                conversions: 2,
+                minutes: 20,
+                status: 'published' // 9,000
+            },
+            {
+                id: 'my-4',
+                title: 'スマホ代を毎月3,000円節約！格安SIM乗り換え',
+                asp: 'アクセストレード',
+                reward: 8000,
+                clicks: 33,
+                conversions: 2,
+                minutes: 20,
+                status: 'published' // 16,000 -> Total Pending = 25,000 (Grand Total = 42,000)
+            }
+        ];
+
+        // --- Load Saved Logs or Fallback to Default ---
+        let myAffiliateLogs = loadAffiliateLogs();
+
+        function loadAffiliateLogs() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_LOGS);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                console.warn('LocalStorage load skipped:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultAffiliateLogs));
+        }
+
+        function saveAffiliateLogs() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(myAffiliateLogs));
+            } catch (e) {
+                console.warn('LocalStorage save skipped:', e);
+            }
+        }
+
+        function resetSavedData() {
+            try {
+                localStorage.removeItem(STORAGE_KEY_LOGS);
+                localStorage.removeItem(STORAGE_KEY_CHECKS);
+            } catch (e) {
+                console.warn('LocalStorage clear skipped:', e);
+            }
+            myAffiliateLogs = JSON.parse(JSON.stringify(defaultAffiliateLogs));
+            document.querySelectorAll('.publish-chk').forEach(chk => {
+                chk.checked = false;
+            });
+            updatePublishChecklistBadge(false);
+            renderMyAffiliateLogs();
+            updateAffiliateLedger();
+            showToast('データを初期デモ状態にリセットしました', 'coral');
+        }
+
+        let currentAspCategory = 'all';
+        let activeAiCampaignId = null;
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAspCampaigns();
+            renderMyAffiliateLogs();
+            updateAffiliateLedger();
+            setupCategoryTabs();
+            setupPublishChecklist();
+        });
+
+        function setupCategoryTabs() {
+            document.querySelectorAll('.asp-tab').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.asp-tab').forEach(b => {
+                        b.classList.remove('active', 'bg-[#FF6B8B]', 'text-white', 'border-[#FF6B8B]');
+                        b.classList.add('bg-rose-50', 'text-[#795548]', 'border-rose-200');
+                    });
+                    e.currentTarget.classList.remove('bg-rose-50', 'text-[#795548]', 'border-rose-200');
+                    e.currentTarget.classList.add('active', 'bg-[#FF6B8B]', 'text-white', 'border-[#FF6B8B]');
+                    currentAspCategory = e.currentTarget.dataset.cat;
+                    renderAspCampaigns();
+                });
+            });
+        }
+
+        function setupPublishChecklist() {
+            const checks = document.querySelectorAll('.publish-chk');
+
+            // Restore saved checkbox states
+            try {
+                const savedChecks = JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKS) || '{}');
+                checks.forEach(chk => {
+                    if (chk.id && savedChecks[chk.id]) {
+                        chk.checked = true;
+                    }
+                });
+            } catch (e) {
+                console.warn('Checklist restore skipped:', e);
+            }
+
+            updatePublishChecklistBadge(false);
+
+            checks.forEach(chk => {
+                chk.addEventListener('change', () => {
+                    try {
+                        const stateToSave = {};
+                        checks.forEach(c => {
+                            if (c.id) stateToSave[c.id] = c.checked;
+                        });
+                        localStorage.setItem(STORAGE_KEY_CHECKS, JSON.stringify(stateToSave));
+                    } catch (e) {
+                        console.warn('Checklist save skipped:', e);
+                    }
+                    updatePublishChecklistBadge(true);
+                });
+            });
+        }
+
+        function updatePublishChecklistBadge(notifyOnComplete = true) {
+            const checks = document.querySelectorAll('.publish-chk');
+            const badge = document.getElementById('publish-check-badge');
+            const checkedCount = Array.from(checks).filter(c => c.checked).length;
+            const remaining = checks.length - checkedCount;
+
+            if (remaining === 0) {
+                badge.textContent = '発信OK！';
+                badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-white shadow-xs';
+                if (notifyOnComplete) {
+                    showToast('発信前チェック完了！安心してSNSやブログに公開できます', 'emerald');
+                }
+            } else {
+                badge.textContent = `あと${remaining}つ確認`;
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300';
+            }
+        }
+
+        // --- Add Campaign to User Ledger ---
+        function addCampaignToTracker(campaignId) {
+            const camp = aspCampaigns.find(c => c.id === campaignId);
+            if (!camp) return;
+
+            myAffiliateLogs.unshift({
+                id: 'my-' + Date.now(),
+                title: camp.title,
+                asp: camp.asp,
+                reward: camp.reward,
+                clicks: 0,
+                conversions: 0,
+                minutes: camp.workMinutes,
+                status: 'drafting'
+            });
+
+            saveAffiliateLogs();
+            renderMyAffiliateLogs();
+            updateAffiliateLedger();
+            showToast(`「${camp.title}」をマイアフィリエイト通帳に追加しました！`, 'coral');
+        }
+
+        // --- Render User Affiliate Ledger ---
+        function renderMyAffiliateLogs() {
+            const container = document.getElementById('my-campaigns-list');
+            if (myAffiliateLogs.length === 0) {
+                container.innerHTML = `
+                    <div class="py-6 text-center text-xs font-bold text-[#795548]">
+                        まだマイ案件がありません。左のAIリサーチ一覧から案件を追加しよう！
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = myAffiliateLogs.map(log => {
+                let statusBadgeClass = '';
+                let statusText = '';
+
+                if (log.status === 'drafting') {
+                    statusBadgeClass = 'bg-sky-100 text-sky-800 border-sky-300 hover:bg-sky-200';
+                    statusText = '記事作成中（タップで公開済へ）';
+                } else if (log.status === 'published') {
+                    statusBadgeClass = 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200';
+                    statusText = '投稿・公開済（未確定）';
+                } else {
+                    statusBadgeClass = 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600';
+                    statusText = '報酬GET！';
+                }
+
+                const totalEarned = log.reward * log.conversions;
+
+                return `
+                    <div class="p-3.5 rounded-2xl bg-[#FFFDFB] border-2 border-rose-100 flex flex-col gap-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-black px-2 py-0.5 rounded bg-[#3E2723] text-white">${log.asp}</span>
+                                    <span class="text-[11px] font-bold text-[#795548]">単価 ¥${log.reward.toLocaleString()}</span>
+                                </div>
+                                <div class="text-xs font-black text-[#3E2723] mt-1">${log.title}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-sm font-black font-num text-[#E0486B]">¥${totalEarned.toLocaleString()}</span>
+                                <button onclick="removeAffiliateLog('${log.id}')" title="削除" class="text-gray-400 hover:text-rose-500 p-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#795548] bg-rose-50/60 px-3 py-1.5 rounded-xl">
+                            <span>クリック: <strong class="font-num text-[#3E2723]">${log.clicks}</strong></span>
+                            <span>成約数: <strong class="font-num text-[#E0486B]">${log.conversions}件</strong></span>
+                            <span>作業時間: <strong class="font-num text-[#3E2723]">${log.minutes}分</strong></span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <button onclick="cycleCampaignStatus('${log.id}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold border transition-colors cursor-pointer ${statusBadgeClass}">
+                                ${statusText}
+                            </button>
+                            <button onclick="simulateOneConversion('${log.id}')" class="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-[#92400E] border border-amber-300 text-[11px] font-extrabold transition-colors cursor-pointer">
+                                ＋1件成約テスト
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Simulate 1 Affiliate Conversion ---
+        function simulateOneConversion(logId) {
+            const log = myAffiliateLogs.find(l => l.id === logId);
+            if (!log) return;
+
+            log.conversions += 1;
+            log.clicks += Math.floor(Math.random() * 12) + 8;
+            if (log.status === 'drafting') {
+                log.status = 'published';
+            }
+
+            saveAffiliateLogs();
+            renderMyAffiliateLogs();
+            updateAffiliateLedger();
+            showToast(`成約発生！「${log.title}」で +¥${log.reward.toLocaleString()} 計上されました！`, 'gold');
+        }
+
+        // --- Cycle Status ---
+        function cycleCampaignStatus(logId) {
+            const log = myAffiliateLogs.find(l => l.id === logId);
+            if (!log) return;
+
+            if (log.status === 'drafting') {
+                log.status = 'published';
+                if (log.clicks === 0) log.clicks = 14;
+                showToast('「投稿・公開済」に更新しました！成約発生をお待ちください', 'gold');
+            } else if (log.status === 'published') {
+                log.status = 'confirmed';
+                if (log.conversions === 0) log.conversions = 1;
+                showToast(`おめでとうございます！「${log.title}」の報酬が確定しました！`, 'emerald');
+            } else {
+                log.status = 'drafting';
+            }
+
+            saveAffiliateLogs();
+            renderMyAffiliateLogs();
+            updateAffiliateLedger();
+        }
+
+        function removeAffiliateLog(logId) {
+            myAffiliateLogs = myAffiliateLogs.filter(l => l.id !== logId);
+            saveAffiliateLogs();
+            renderMyAffiliateLogs();
+            updateAffiliateLedger();
+        }
+
+        // --- Update Ledger & Goal Gauge ---
+        function updateAffiliateLedger() {
+            let confirmedSum = 0;
+            let pendingSum = 0;
+            let totalClicks = 0;
+            let totalConversions = 0;
+            let totalMinutes = 0;
+
+            myAffiliateLogs.forEach(log => {
+                const amount = log.reward * log.conversions;
+                if (log.status === 'confirmed') {
+                    confirmedSum += amount;
+                } else if (log.status === 'published') {
+                    pendingSum += amount;
+                }
+                totalClicks += log.clicks;
+                totalConversions += log.conversions;
+                totalMinutes += log.minutes;
+            });
+
+            const grandTotal = confirmedSum + pendingSum;
+            const hourlyRate = totalMinutes > 0 ? Math.round((grandTotal / totalMinutes) * 60) : 0;
+
+            document.getElementById('banner-total-amount').textContent = `¥${grandTotal.toLocaleString()}`;
+            document.getElementById('banner-confirmed').textContent = `¥${confirmedSum.toLocaleString()}`;
+            document.getElementById('banner-pending').textContent = `¥${pendingSum.toLocaleString()}`;
+
+            document.getElementById('ledger-confirmed').textContent = `¥${confirmedSum.toLocaleString()}`;
+            document.getElementById('ledger-pending').textContent = `¥${pendingSum.toLocaleString()}`;
+            document.getElementById('ledger-cv-clicks').textContent = `${totalConversions}件 / ${totalClicks}クリック`;
+            document.getElementById('ledger-hourly').textContent = `¥${hourlyRate.toLocaleString()} /h`;
+
+            // Goal Progress Bar (Target: 100,000 JPY)
+            const goalTarget = 100000;
+            const percent = Math.min((grandTotal / goalTarget) * 100, 100);
+            document.getElementById('goal-progress-bar').style.width = `${percent}%`;
+        }
+
+        // --- Render AI-Curated ASP Campaigns ---
+        function renderAspCampaigns() {
+            const container = document.getElementById('asp-campaigns-list');
+            const filtered = currentAspCategory === 'all'
+                ? aspCampaigns
+                : aspCampaigns.filter(c => c.category === currentAspCategory);
+
+            container.innerHTML = filtered.map(camp => {
+                const aspColor = camp.asp === 'A8.net'
+                    ? 'bg-sky-100 text-sky-900 border-sky-300'
+                    : camp.asp === 'afb'
+                    ? 'bg-pink-100 text-pink-900 border-pink-300'
+                    : camp.asp === 'バリューコマース'
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                    : 'bg-purple-100 text-purple-900 border-purple-300';
+
+                return `
+                    <article class="p-4 sm:p-5 rounded-2xl bg-[#FFFDFB] border-2 border-rose-200/80 hover:border-[#FF6B8B] transition-all shadow-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-lg border text-[11px] font-black ${aspColor}">
+                                    ${camp.asp}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-[#E0486B] text-[11px] font-extrabold">
+                                    ${camp.categoryLabel}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold font-num">
+                                    承認率 ${camp.approvalRate} / EPC ${camp.epc}
+                                </span>
+                            </div>
+                            <span class="text-[11px] font-extrabold text-[#795548] bg-orange-50 px-2.5 py-1 rounded-full border border-orange-200">
+                                記事作成目安: 約${camp.workMinutes}分
+                            </span>
+                        </div>
+
+                        <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-black text-[#3E2723]">
+                                    ${camp.title}
+                                </h3>
+                                <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-[#92400E]">
+                                    <span>狙い目KW:</span>
+                                    <strong class="text-[#3E2723]">${camp.keyword}</strong>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-rose-50 to-amber-50 px-4 py-2.5 rounded-2xl border-2 border-amber-300 text-right shrink-0">
+                                <div class="text-[11px] font-extrabold text-[#E0486B]">1件成約報酬</div>
+                                <div class="text-2xl font-black font-num text-[#3E2723] leading-tight">
+                                    ¥${camp.reward.toLocaleString()}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 p-3 rounded-xl bg-rose-50/70 border border-rose-100 text-xs font-bold text-[#795548] leading-relaxed">
+                            <span class="text-[#E0486B] font-black">AI攻略メモ：</span>${camp.angle}
+                        </div>
+
+                        <div class="mt-3.5 pt-3 border-t border-rose-100 flex flex-wrap items-center justify-end gap-2.5">
+                            <button onclick="openAiCopyModal('${camp.id}')" class="btn-push-gold inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFB800] hover:bg-amber-300 text-[#5C2D0C] text-xs font-extrabold shadow-btn-gold cursor-pointer">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                                </svg>
+                                <span>AI紹介文を生成</span>
+                            </button>
+                            <button onclick="addCampaignToTracker('${camp.id}')" class="btn-push inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF6B8B] hover:bg-[#E0486B] text-white text-xs font-extrabold shadow-btn cursor-pointer">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                <span>マイ案件に追加</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // --- AI Copy Generator Modal Controls ---
+        function openAiCopyModal(campaignId) {
+            const camp = aspCampaigns.find(c => c.id === campaignId);
+            if (!camp) return;
+
+            activeAiCampaignId = campaignId;
+            document.getElementById('ai-modal-asp').textContent = camp.asp;
+            document.getElementById('ai-modal-title').textContent = camp.title;
+            document.getElementById('ai-modal-reward').textContent = `¥${camp.reward.toLocaleString()}`;
+            document.getElementById('ai-sns-textarea').value = camp.snsTemplate;
+            document.getElementById('ai-blog-textarea').value = camp.blogTemplate;
+
+            const modal = document.getElementById('ai-copy-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAiCopyModal() {
+            const modal = document.getElementById('ai-copy-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeAiCampaignId = null;
+        }
+
+        function addFromAiModal() {
+            if (!activeAiCampaignId) return;
+            addCampaignToTracker(activeAiCampaignId);
+            closeAiCopyModal();
+        }
+
+        function copyDraftText(textareaId, labelName) {
+            const el = document.getElementById(textareaId);
+            if (!el) return;
+            el.select();
+            el.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(`${labelName}をクリップボードにコピーしました！`, 'emerald');
+            } catch (err) {
+                showToast('コピーに失敗しました。手動で選択してコピーしてください', 'coral');
+            }
+        }
+
+        // --- Simulate Fetching Extra High-Paying ASP Deals ---
+        let aspFetchIndex = 0;
+        const bonusAspDeals = [
+            {
+                id: 'asp-bonus-1',
+                asp: 'A8.net',
+                title: '【特別単価】年会費無料ゴールドカード新規発行プログラム',
+                category: 'finance',
+                categoryLabel: 'クレカ・金融',
+                reward: 15000,
+                approvalRate: '92%',
+                epc: '¥410',
+                keyword: 'ゴールドカード 年会費無料 おすすめ',
+                angle: '「年間100万円利用で翌年以降ずっと年会費無料」の特典はSNSでも爆発的に拡散されやすい鉄板ネタです！',
+                workMinutes: 25,
+                snsTemplate: `#PR\n実は条件達成で「年会費が永年無料」になるゴールドカードがあるの知ってた？\n\n・空港ラウンジが無料で使える\n・ポイント還元率が通常カードの最大3倍\n・今なら新規入会キャンペーン特典付き\n\nメインカードを見直したい人は要チェック▼\n[あなたの紹介リンク]`,
+                blogTemplate: `【タイトル案】\n年会費永年無料で持てるゴールドカード！損益分岐点とメリット・デメリットを徹底比較\n\n【構成案】\n1. 通常のクレジットカードと何が違う？3つの豪華特典\n2. 年会費を永年無料にするための条件クリア方法\n3. 新規入会キャンペーンの受け取り手順（[紹介リンク]）`
+            },
+            {
+                id: 'asp-bonus-2',
+                asp: 'afb',
+                title: 'サロン級ヘアケア！アミノ酸濃密シャンプー初回限定セット',
+                category: 'beauty',
+                categoryLabel: '美容・コスメ',
+                reward: 5200,
+                approvalRate: '89%',
+                epc: '¥245',
+                keyword: 'うねり髪 シャンプー 市販 おすすめ',
+                angle: 'ビフォーアフターのツヤ感や香りの感想を短文でまとめると、美容好きのフォロワーから即成約が狙えます。',
+                workMinutes: 20,
+                snsTemplate: `#PR\n朝の広がり・うねり髪に悩んでいた私が手放せなくなったアミノ酸シャンプー。\n初回限定セットならサロン専売品級なのに半額以下で試せます！\n\n・ドライヤー後のまとまり感が別格\n・香水みたいに上品なホワイトフローラルの香り\n\nキャンペーン終了前にチェック▼\n[あなたの紹介リンク]`,
+                blogTemplate: `【タイトル案】\nうねり・パサつき髪が変わる！SNSで人気の濃密アミノ酸シャンプー口コミ体験談\n\n【構成案】\n1. ドラッグストアのシャンプーと何が違う？成分のこだわり\n2. 1週間使ってみて感じた指通りと朝のスタイリング時間\n3. 初回限定半額キャンペーンの申し込みリンク（[紹介リンク]）`
+            }
+        ];
+
+        function simulateAspAutoFetch() {
+            const icon = document.getElementById('fetch-asp-icon');
+            icon.classList.add('animate-spin');
+
+            setTimeout(() => {
+                icon.classList.remove('animate-spin');
+                if (aspFetchIndex < bonusAspDeals.length) {
+                    const newDeal = bonusAspDeals[aspFetchIndex];
+                    aspCampaigns.unshift(newDeal);
+                    aspFetchIndex++;
+                    renderAspCampaigns();
+                    showToast(`新着特別単価「${newDeal.title}」(¥${newDeal.reward.toLocaleString()}) を自動取得しました！`, 'gold');
+                } else {
+                    showToast('全ASPの最新特別単価レートと同期完了しました！', 'emerald');
+                }
+            }, 650);
+        }
+
+        // --- Custom Campaign Modal Controls ---
+        function openCustomCampaignModal() {
+            const modal = document.getElementById('custom-campaign-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomCampaignModal() {
+            const modal = document.getElementById('custom-campaign-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('custom-campaign-form').reset();
+        }
+
+        function submitCustomCampaign(e) {
+            e.preventDefault();
+            const title = document.getElementById('c-title').value.trim();
+            const asp = document.getElementById('c-asp').value;
+            const status = document.getElementById('c-status').value;
+            const reward = Number(document.getElementById('c-reward').value);
+            const minutes = Number(document.getElementById('c-minutes').value);
+
+            if (!title || reward <= 0 || minutes <= 0) return;
+
+            myAffiliateLogs.unshift({
+                id: 'my-' + Date.now(),
+                title,
+                asp,
+                reward,
+                clicks: status === 'drafting' ? 0 : 15,
+                conversions: status === 'confirmed' ? 1 : 0,
+                minutes,
+                status
+            });
+
+            saveAffiliateLogs();
+            renderMyAffiliateLogs();
+            updateAffiliateLedger();
+            closeCustomCampaignModal();
+            showToast(`「${title}」をマイ収益通帳に追加しました！`, 'coral');
+        }
+
+        // --- Cute Toast Notification Helper ---
+        function showToast(message, theme = 'coral') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const colors = theme === 'emerald'
+                ? 'bg-emerald-600 border-emerald-300 text-white'
+                : theme === 'gold'
+                ? 'bg-amber-500 border-amber-200 text-white'
+                : 'bg-[#FF6B8B] border-rose-200 text-white';
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border-2 shadow-lg text-xs font-extrabold flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-white shrink-0"></span>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+    </script>
+</body>
+</html>
